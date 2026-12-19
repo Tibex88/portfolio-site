@@ -1,27 +1,32 @@
 <script setup lang="ts">
-import { storeToRefs } from 'pinia'
-import ProjectCard from './ProjectCard.vue'
 import { usePortfolioStore } from '@/stores/portfolio'
-
+import ProjectArt from './ProjectArt.vue'
 const store = usePortfolioStore()
-const { projectItems } = storeToRefs(store)
+const captions: Record<string, string> = {
+  'et-delivery': 'Dispatch & logistics',
+  'Navi-Thera': 'Virtual care & scheduling',
+  ebp: 'Shopping & recommendations',
+}
+function openProject(id: string) {
+  store.setSelectedProject(id)
+  store.openOverlay('project')
+}
 </script>
 
 <template>
-  <section class="grid grid-cols-1 gap-[18px]">
-    <div class="mb-1">
-      <p class="m-0 font-display text-[34px] leading-[0.92] tracking-[0.06em] uppercase text-ink md:text-[44px] xl:text-[56px]">
-        Selected Projects
-      </p>
-    </div>
-    <div class="grid grid-cols-1 gap-[18px] sm:grid-cols-2 mb-10">
-      <ProjectCard
-        v-for="(project, index) in projectItems"
-        :key="project.id"
-        :project="project"
-        :index="index"
-        :show-ampersand="index < projectItems.length - 1"
-      />
-    </div>
+  <section class="canvas" aria-label="Selected projects">
+    <button v-for="(project, i) in store.projectItems" :key="project.id"
+      class="print" :class="project.id" @click="openProject(project.id)" aria-haspopup="dialog">
+      <ProjectArt :id="project.id" />
+      <span class="lettering">
+        <span class="meta">Fig. 0{{ i+1 }} &nbsp; <span class="accent">✦</span> &nbsp; {{ project.timeline }}</span>
+        <svg viewBox="0 0 650 158" aria-hidden="true">
+          <text x="10" y="145" textLength="630" lengthAdjust="spacingAndGlyphs">{{ project.title.trim() }}</text>
+        </svg>
+        <span class="sr-only">{{ project.title }}</span>
+        <span class="caption">{{ captions[project.id] }}</span>
+        <span class="action">View project <span class="accent" aria-hidden="true">↗</span></span>
+      </span>
+    </button>
   </section>
 </template>

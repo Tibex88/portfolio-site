@@ -4,11 +4,7 @@ import {
   Bot,
   BrainCircuit,
   ChartNetwork,
-  Database,
   DatabaseZap,
-  HardDrive,
-  MessageSquare,
-  Monitor,
   Network,
   Terminal,
   Waypoints,
@@ -67,7 +63,6 @@ const skillVisualMap: Record<string, SkillVisual> = {
   Docker: { iconSrc: dockerIcon },
   Linux: { iconSrc: linuxIcon },
   VirtualBox: { iconSrc: vbIcon },
-  // 'Hyper-V': { iconComponent: Monitor },
   'Symbolic / Hybrid AI': { iconComponent: BrainCircuit },
   RAG: { iconComponent: DatabaseZap },
   'Agentic Systems': { iconComponent: Bot },
@@ -86,64 +81,20 @@ const skillCards = computed(() =>
       title: item,
       group: group.title,
       visual: resolveSkillVisual(item),
-      tilt: index % 3 === 0 ? '-1.2deg' : index % 3 === 1 ? '0.8deg' : '-0.45deg',
     })),
   ),
 )
 </script>
 
 <template>
-  <section class="relative">
-    <h2
-      class="mx-auto mt-section-gap mb-[18px] w-[min(var(--main-column-width),calc(100%-calc(var(--frame-gutter)*2)))] font-display text-[32px] leading-[0.92] tracking-[0.06em] uppercase text-ink md:text-[44px] xl:text-[54px]"
-    >
-      Technical Skills
-    </h2>
-    <div class="relative overflow-visible pt-2 pb-[22px]">
-      <div
-        class="mx-auto w-[min(var(--main-column-width),calc(100%-calc(var(--frame-gutter)*2)))] pt-[10px] pb-2"
-      >
-        <div
-          class="flex flex-wrap items-start justify-start gap-x-2 gap-y-3 overflow-visible"
-        >
-          <article
-            v-for="skill in skillCards"
-            :key="skill.id"
-            class="group/skill skills-card-scale relative h-skill-card w-skill-card self-start overflow-visible bg-transparent px-skill-frame-x pt-skill-frame-top pb-skill-frame-bottom"
-            :style="{ transform: `rotate(${skill.tilt})` }"
-          >
-            <span class="absolute top-[calc(8px*var(--skill-card-scale))] left-[calc(5px*var(--skill-card-scale))] z-[3] h-tape-h w-tape-w rotate-[-42deg] bg-black" />
-            <span class="absolute top-[calc(8px*var(--skill-card-scale))] right-[calc(5px*var(--skill-card-scale))] z-[3] h-tape-h w-tape-w rotate-[42deg] bg-black" />
-            <span class="absolute bottom-[calc(3px*var(--skill-card-scale))] left-[calc(5px*var(--skill-card-scale))] z-[3] h-tape-h w-tape-w rotate-[42deg] bg-black" />
-            <span class="absolute right-[calc(5px*var(--skill-card-scale))] bottom-[calc(3px*var(--skill-card-scale))] z-[3] h-tape-h w-tape-w rotate-[-42deg] bg-black" />
-            <div class="flex h-full items-center justify-center border-[3px] border-ink-85 bg-paper-soft px-skill-pad-x py-skill-pad-y text-center">
-              <img
-                v-if="skill.visual.iconSrc"
-                :src="skill.visual.iconSrc"
-                :alt="skill.title"
-                class="h-skill-icon w-skill-icon object-contain"
-              />
-              <component
-                :is="skill.visual.iconComponent"
-                v-else
-                class="h-skill-icon w-skill-icon text-black"
-                :stroke-width="2.4"
-                aria-hidden="true"
-              />
-              <p
-                class="pointer-events-none absolute top-[-18px] left-1/2 z-[4] m-0 -translate-x-1/2 translate-y-[-8px] rotate-[-2deg] rounded-pill bg-accent px-3 pt-2 pb-[8px] whitespace-nowrap font-script text-[calc(16px*var(--skill-card-scale))] leading-none tracking-[0.02em] text-black uppercase opacity-0 shadow-card-lift transition duration-180 ease-[ease] group-hover/skill:translate-y-0 group-hover/skill:rotate-0 group-hover/skill:opacity-100"
-              >
-                {{ skill.group }}
-              </p>
-              <p
-                class="pointer-events-none absolute bottom-[-18px] left-1/2 z-[4] m-0 -translate-x-1/2 translate-y-[8px] rotate-[2deg] rounded-pill bg-accent px-3 pt-2 pb-[8px] whitespace-nowrap font-script text-[calc(14px*var(--skill-card-scale))] leading-none tracking-[0.01em] text-black normal-case opacity-0 shadow-card-lift transition duration-180 ease-[ease] group-hover/skill:translate-y-0 group-hover/skill:rotate-0 group-hover/skill:opacity-100"
-              >
-                {{ skill.title }}
-              </p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </div>
+  <section class="tools">
+    <h2>Technical skills</h2>
+    <ul>
+      <li v-for="skill in skillCards" :key="skill.id" :title="skill.group">
+        <img v-if="skill.visual.iconSrc" :src="skill.visual.iconSrc" alt="" />
+        <component v-else :is="skill.visual.iconComponent" aria-hidden="true" />
+        {{ skill.title }}
+      </li>
+    </ul>
   </section>
 </template>

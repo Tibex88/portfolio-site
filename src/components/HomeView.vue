@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AboutOverlay from './AboutOverlay.vue'
-import CustomCursor from './CustomCursor.vue'
+
 import ExperienceTimeline from './ExperienceTimeline.vue'
 import HeroBoard from './HeroBoard.vue'
 import PortfolioFooter from './PortfolioFooter.vue'
@@ -9,19 +9,13 @@ import SkillsSection from './SkillsSection.vue'
 </script>
 
 <template>
-  <main
-    class="mx-auto min-h-screen w-[min(var(--main-column-width),calc(100%-calc(var(--frame-gutter)*2)))] px-0 pt-6 pb-8 md:pt-7 md:pb-10 xl:pt-8"
-  >
-    <CustomCursor />
+  <main>
+    <div class="holes" aria-hidden="true"><i v-for="n in 4" :key="n" /></div>
     <AboutOverlay />
     <HeroBoard />
-    <section class="notebook-board">
-      <section class="block">
-        <ProjectStream />
-      </section>
-      <SkillsSection />
-      <ExperienceTimeline />
-      <PortfolioFooter />
-    </section>
+    <ProjectStream />
+    <SkillsSection />
+    <ExperienceTimeline />
+    <PortfolioFooter />
   </main>
 </template>

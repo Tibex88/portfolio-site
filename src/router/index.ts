@@ -7,9 +7,17 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
+      meta: { theme: 'Sketchbook', symbol: '✳' },
       component: HomeView,
     },
+    {
+      path: '/glass',
+      name: 'glass',
+      meta: { theme: 'Liquid Glass', symbol: '◈' },
+      component: () => import('@/glass/GlassPortfolio.vue'),
+    },
   ],
+  scrollBehavior: () => ({ top: 0 }),
 })
 
 export default router

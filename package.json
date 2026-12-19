@@ -10,6 +10,10 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/bebas-neue": "^5.3.1",
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/yellowtail": "^5.3.1",
     "@tailwindcss/vite": "^4.2.4",
     "developer-icons": "^6.0.5",
     "lucide-vue-next": "^1.0.0",
