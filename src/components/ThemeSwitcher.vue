@@ -2,18 +2,24 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
-defineProps<{ glassStyle?: boolean }>()
+defineProps<{ glassStyle?: boolean; signalStyle?: boolean }>()
 
 const themes = useRouter().getRoutes().filter(route => route.meta.theme)
 const angleStep = 90 / Math.max(1, themes.length - 1)
-// Leave at least 60px between adjacent icon centers as the arc fills up.
-const radius = Math.max(96, Math.ceil(30 / Math.sin(angleStep * Math.PI / 360)))
+// Three labeled options need 40px of vertical clearance at the top of the arc.
+const radius = Math.max(themes.length === 3 ? 144 : 96, Math.ceil(30 / Math.sin(angleStep * Math.PI / 360)))
 const open = ref(false)
 const dock = ref<HTMLElement>()
 const stamp = ref<HTMLButtonElement>()
 
 function dismiss(event: Event) {
   if (!dock.value?.contains(event.target as Node)) open.value = false
+}
+
+function escape(event: KeyboardEvent) {
+  if (!open.value) return
+  event.stopPropagation()
+  close()
 }
 
 function close() {
@@ -32,7 +38,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <nav ref="dock" :class="{ crystal: glassStyle }" aria-label="Portfolio themes" @keydown.esc="close">
+  <nav ref="dock" :class="{ crystal: glassStyle, signal: signalStyle }" aria-label="Portfolio themes" @keydown.esc="escape">
     <button ref="stamp" :glass="glassStyle ? '' : undefined" aria-label="Themes" aria-controls="theme-options"
       :aria-expanded="open" @click="open = !open">
       <svg viewBox="0 0 72 72" aria-hidden="true">
@@ -51,8 +57,9 @@ onUnmounted(() => {
         @click="close">
         <span :glass="glassStyle ? '' : undefined">{{ theme.meta.theme }}</span>
         <b :glass="glassStyle ? '' : undefined" aria-hidden="true">
-          <svg v-if="glassStyle" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+          <svg v-if="glassStyle || signalStyle" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
             <path v-if="theme.name === 'home'" d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/>
+            <path v-else-if="theme.name === 'signal'" fill="none" d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15M10 10H14V14H10Z"/>
             <path v-else d="M12 1 23 12 12 23 1 12Z M12 6 18 12 12 18 6 12Z"/>
           </svg>
           <template v-else>{{ theme.meta.symbol }}</template>
@@ -129,6 +136,18 @@ a[aria-current=page] b::after {
   border: 1px solid;
 }
 a:hover span { color: var(--pink) }
+.signal { color: var(--accent); --pink: var(--accent) }
+.signal button, .signal b {
+  background: #171719; border: 1px solid currentColor; box-shadow: 0 0 0 3px #1119;
+}
+.signal b svg { width: 22px }
+.signal a { color: #f6f5ed }
+.signal a span {
+  background: #171719; border: 1px solid #616162; border-radius: 0;
+  text-transform: uppercase; font: 11px/1.4 ui-monospace, monospace;
+}
+.signal a:is(:hover, [aria-current=page]) { color: var(--accent) }
+.signal a[aria-current=page] b::after { color: #121213 }
 /* Keep the circular panes stationary while the lettering rotates inside them. */
 .crystal {
   color: white;

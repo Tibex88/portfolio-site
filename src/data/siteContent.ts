@@ -232,6 +232,7 @@ export const socials: SocialItem[] = [
 ]
 
 export const hero = {
+  intro: "I’m Tibebe. I build backend services for logistics, healthcare and commerce, and tools for researchers at iCog Labs.",
   eyebrow: 'Random sketches, backend systems and AI experiments',
   titleTop: 'Tibebe',
   titleBottom: 'Solomon',

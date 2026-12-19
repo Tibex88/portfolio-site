@@ -130,7 +130,7 @@ async function importImages() {
           <div class="intro">
             <small>Software engineer</small>
             <h1>Backend systems<br>&amp; AI research</h1>
-            <p>I’m Tibebe. I build backend services for logistics, healthcare and commerce, and tools for researchers at iCog Labs.</p>
+            <p>{{ hero.intro }}</p>
             <div class="actions">
               <GlassSurface as="button" shape="pill" tone="accent" @click="go('projects')">Selected work <ArrowDown :size="17"/></GlassSurface>
               <GlassSurface as="button" shape="pill" @click="go('experience')">Experience <ArrowDown :size="17"/></GlassSurface>

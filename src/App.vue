@@ -4,5 +4,5 @@ import ThemeSwitcher from './components/ThemeSwitcher.vue'
 
 <template>
   <RouterView />
-  <ThemeSwitcher v-if="$route.name !== 'glass'" />
+  <ThemeSwitcher v-if="$route.name === 'home'" />
 </template>

@@ -1,5 +1,6 @@
 {
   "rewrites": [
-    { "source": "/glass", "destination": "/index.html" }
+    { "source": "/glass", "destination": "/index.html" },
+    { "source": "/signal", "destination": "/index.html" }
   ]
 }

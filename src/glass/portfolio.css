@@ -9,6 +9,11 @@
   cursor: none !important;
 }
 .liquid:has(dialog[open]) .liquid-pointer { display: none }
+.liquid:has(nav [aria-expanded="true"]) .scroll {
+  mask-image: radial-gradient(ellipse 410px 330px at bottom right, transparent 80%, black),
+    linear-gradient(black calc(var(--dock-top) - 32px), transparent var(--dock-top));
+  mask-composite: intersect;
+}
 .scroll {
   --dock-top: calc(100% - var(--bottom) - var(--dock-height));
   height: 100%; overflow-y: auto; scroll-padding-bottom: calc(var(--bottom) + var(--dock-height) + 32px);

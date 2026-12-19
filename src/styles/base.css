@@ -16,7 +16,7 @@
 }
 html:has(dialog[open]) { overflow: hidden }
 
-:where(body:not(:has(.liquid))) {
+:where(body:not(:has(.liquid, .signal-page))) {
 ::selection { background: black; color: var(--paper) }
 main {
   position: relative;
