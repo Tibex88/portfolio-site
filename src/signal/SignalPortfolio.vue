@@ -30,6 +30,21 @@ const last = ref(0)
 const hot = ref(0)
 const section = computed(() => targets[last.value])
 const locked = computed(() => targets[hot.value])
+
+// Native cursors keep the hotspot under the mouse while the scanner eases toward it.
+function reticle(color: string, lock: boolean) {
+  const marks = lock
+    ? 'M5 11V5H11 M21 5H27V11 M27 21V27H21 M11 27H5V21'
+    : 'M16 2V10 M16 22V30 M2 16H10 M22 16H30'
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">
+    <path d="${marks}" fill="none" stroke="#121213" stroke-width="4"/>
+    <path d="${marks}" fill="none" stroke="${lock ? color : '#f6f5ed'}" stroke-width="2"/>
+    <rect x="13" y="13" width="6" height="6" fill="${color}" stroke="#121213" stroke-width="2"/>
+  </svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 16 16`
+}
+const scanCursor = reticle('#ffb569', false)
+const lockCursors = targets.map(target => reticle(target.color, true))
 const size = ref(120)
 type Point = { x: number; y: number }
 const sites = ref<Point[]>([])
@@ -149,7 +164,12 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="signal-page" :style="{ '--accent': section.color }">
+  <div class="signal-page" :style="{
+    '--accent': section.color,
+    '--scan-cursor': scanCursor,
+    '--lock-cursor': lockCursors[hot] ?? lockCursors[last],
+    '--theme-cursor': opened ? lockCursors[last] : scanCursor,
+  }">
     <main class="stage" :class="{ open: opened }">
       <h1 class="id">
         <span class="sig" aria-hidden="true"></span>{{ hero.titleTop }} {{ hero.titleBottom }}
@@ -157,6 +177,7 @@ onUnmounted(() => {
       <div
         ref="map"
         class="map"
+        :class="{ locked: !!locked }"
         role="group"
         aria-label="Scan the four portfolio sections"
         :inert="opened"

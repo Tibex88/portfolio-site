@@ -591,8 +591,16 @@ a {
 .target.hot:focus-visible {
   outline-offset: 4px;
 }
-.map:has(.target.hot:hover) {
-  cursor: pointer;
+@media (any-pointer: fine) {
+  .map {
+    cursor: var(--scan-cursor), crosshair;
+  }
+  .map.locked, .map .target, .map .tag, .return, .sheet a, .again {
+    cursor: var(--lock-cursor), pointer;
+  }
+  .map:active .beam.hit .symbol {
+    scale: .84;
+  }
 }
 @media (max-width: 539px) and (max-height: 500px) {
   .mapfoot {

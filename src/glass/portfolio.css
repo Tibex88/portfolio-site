@@ -14,7 +14,10 @@
     linear-gradient(black calc(var(--dock-top) - 32px), transparent var(--dock-top));
   mask-composite: intersect;
 }
+/* Native rubber-banding moves the text independently of the fixed WebGL canvas. */
+:global(html:has(.liquid)) { overscroll-behavior-y: none }
 .scroll {
+  overscroll-behavior-y: none;
   --dock-top: calc(100% - var(--bottom) - var(--dock-height));
   height: 100%; overflow-y: auto; scroll-padding-bottom: calc(var(--bottom) + var(--dock-height) + 32px);
   mask-image: linear-gradient(black calc(var(--dock-top) - 32px), transparent var(--dock-top));
@@ -183,13 +186,11 @@ dialog::backdrop { background: transparent }
 .picker-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px }
 .library .upload { flex: none; background: #fff2; padding: 10px 12px; gap: 5px; border-radius: 30px; font-size: 13px }
 .picker-actions p { margin-right: auto; font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
-.library .done { padding: 10px 22px; border-radius: 30px; background: white; color: #181818; font-size: 13px; font-weight: 650 }
 .library button:hover { filter: brightness(1.15) }
 @media (max-width: 590px) and (min-height: 520px) {
   .liquid:has(dialog[open]) { --dock-height: 332px }
   .library.panel { padding-inline: 16px }
   .picker-actions { gap: 6px }
-  .library .done { padding-inline: 14px }
   .gallery { grid-template-rows: repeat(2, auto); grid-auto-columns: calc((100% - 20px) / 3) }
 }
 @media (max-width: 590px) and (max-height: 519px) {

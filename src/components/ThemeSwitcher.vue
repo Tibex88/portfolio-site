@@ -137,6 +137,9 @@ a[aria-current=page] b::after {
 }
 a:hover span { color: var(--pink) }
 .signal { color: var(--accent); --pink: var(--accent) }
+@media (any-pointer: fine) {
+  .signal, .signal button, .signal a { cursor: var(--theme-cursor), crosshair }
+}
 .signal button, .signal b {
   background: #171719; border: 1px solid currentColor; box-shadow: 0 0 0 3px #1119;
 }

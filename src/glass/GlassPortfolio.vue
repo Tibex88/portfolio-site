@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, watch, ref, onMounted, onUnmounted } from 'vue'
+import { computed, watch, ref, onMounted, onUnmounted } from 'vue'
 import { ArrowDown, ArrowUpRight, ArrowUp, BriefcaseBusiness, Check, ChevronLeft, ChevronRight, CodeXml, Download, FolderOpen, Image as Picture, Mail, Network, Plus, Route, Activity, X } from 'lucide-vue-next'
 import { projects, experience, skillGroups, infoCards, hero } from '@/data/siteContent'
 import ThemeSwitcher from '@/components/ThemeSwitcher.vue'
@@ -8,7 +8,7 @@ import GlassSurface from './GlassSurface.vue'
 import LiquidPointer from './LiquidPointer.vue'
 import { timelineColor, useBackgrounds } from './backgrounds'
 
-const { options, active: saved, add, remove, choose, busy, message } = useBackgrounds()
+const { options, active, add, remove, choose, busy, message } = useBackgrounds()
 const picker = ref<HTMLDialogElement>()
 const upload = ref<HTMLInputElement>()
 const scroller = ref<HTMLElement>()
@@ -53,20 +53,16 @@ function go(id: string) {
   section.scrollIntoView({ block: 'start' })
   section.focus({ preventScroll: true })
 }
-const preview = ref<string>()
-const active = computed(() => options.value.find(item => item.id === preview.value) ?? saved.value)
 const dotColor = ref('#888888')
 watch(active, async background => {
   const color = await timelineColor(background)
   if (background === active.value) dotColor.value = color
 }, { immediate: true })
 
-// Keep the current wallpaper in the first slot without reordering on preview.
-const firstChoice = ref<string>()
-const filmstrip = computed(() => {
-  const first = options.value.find(item => item.id === firstChoice.value) ?? saved.value
-  return [first, ...options.value.filter(item => item !== first)]
-})
+const filmstrip = computed(() => [
+  active.value,
+  ...options.value.filter(item => item.id !== active.value.id),
+])
 const hasUploads = computed(() => options.value.some(item => item.custom))
 const gallery = ref<HTMLElement>()
 const canScrollBack = ref(false)
@@ -78,7 +74,7 @@ function updateArrows() {
   canScrollForward.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
 }
 
-watch(options, () => {
+watch(filmstrip, () => {
   if (picker.value?.open) updateArrows()
 }, { flush: 'post' })
 
@@ -87,20 +83,14 @@ function pageGallery(direction: number) {
   el.scrollBy({ left: direction * el.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
 }
 
-function resetFilmstrip() {
+function openPicker() {
+  picker.value?.showModal()
   gallery.value!.scrollLeft = 0
   updateArrows()
 }
 
-async function openPicker() {
-  preview.value = firstChoice.value = undefined
-  await nextTick()
-  picker.value?.showModal()
-  resetFilmstrip()
-}
-
-function finishPicker() {
-  choose(active.value.id)
+function selectWallpaper(id: string) {
+  choose(id)
   picker.value?.close()
 }
 
@@ -110,11 +100,7 @@ async function importImages() {
   input.value = ''
   if (!files.length) return
   const id = await add(files)
-  if (id && picker.value?.open) {
-    firstChoice.value = preview.value = id
-    await nextTick()
-    resetFilmstrip()
-  }
+  if (id && picker.value?.open && !message.value) selectWallpaper(id)
 }
 </script>
 
@@ -209,7 +195,7 @@ async function importImages() {
     </div>
     <ThemeSwitcher glass-style />
     <LiquidPointer />
-    <dialog ref="picker" aria-labelledby="wall-title" @click.self="picker?.close()" @close="preview = undefined">
+    <dialog ref="picker" aria-labelledby="wall-title" @click.self="picker?.close()">
       <GlassSurface tone="smoke" class="library">
         <header>
           <h3 id="wall-title">Backgrounds</h3>
@@ -217,11 +203,11 @@ async function importImages() {
             <button aria-label="Previous backgrounds" :disabled="!canScrollBack" @click="pageGallery(-1)"><ChevronLeft :size="18"/></button>
             <button aria-label="Next backgrounds" :disabled="!canScrollForward" @click="pageGallery(1)"><ChevronRight :size="18"/></button>
           </template>
-          <button autofocus aria-label="Cancel" @click="picker?.close()"><X :size="19"/></button>
+          <button autofocus aria-label="Close backgrounds" @click="picker?.close()"><X :size="19"/></button>
         </header>
         <div ref="gallery" class="gallery" @scroll.passive="updateArrows">
           <div v-for="item in filmstrip" :key="item.id">
-            <button class="choice" :aria-pressed="active.id === item.id" :title="item.name" @click="preview = item.id">
+            <button class="choice" :aria-pressed="active.id === item.id" :title="item.name" @click="selectWallpaper(item.id)">
               <span :style="{ backgroundImage: item.colors ? 'linear-gradient(135deg,'+item.colors.split(' ').join(',')+')' : undefined }">
                 <img v-if="!item.colors" :src="item.url" alt="" />
                 <Check v-if="active.id === item.id" :size="20" :stroke-width="3"/>
@@ -236,11 +222,10 @@ async function importImages() {
         </div>
         <input ref="upload" type="file" accept="image/*" multiple hidden @change="importImages"/>
         <div class="picker-actions">
-          <p role="status">{{ message || active.name + (active.id === saved.id ? ' · Current' : ' · Preview') }}</p>
+          <p role="status">{{ message || active.name + ' · Current' }}</p>
           <button v-if="hasUploads" class="upload" :disabled="busy" @click="upload?.click()">
             <Plus :size="16"/>{{ busy ? 'Adding…' : 'Add images' }}
           </button>
-          <button class="done" :disabled="busy" @click="finishPicker">Done</button>
         </div>
       </GlassSurface>
     </dialog>

@@ -3,10 +3,11 @@ import silk from './silk.svg'
 
 type Background = { name: string; id: string; url: string; colors?: string; custom?: boolean }
 type Photo = { id: string; name: string; image: Blob }
+const defaultWallpaper: Background = { name: 'Ember', id: 'ember', url: 'aurora', colors: '#21002a #ab2048 #ff622b #ffc287' }
 const presets: Background[] = [
+  defaultWallpaper,
   { name: 'Silk', id: 'silk', url: silk },
   { name: 'Aurora', id: 'aurora', url: 'aurora', colors: '#072747 #0090aa #6b26c4 #fe74b4' },
-  { name: 'Ember', id: 'ember', url: 'aurora', colors: '#21002a #ab2048 #ff622b #ffc287' },
   { name: 'Glacier', id: 'glacier', url: 'aurora', colors: '#000c2d #153281 #1481e8 #9ceaff' },
   { name: 'Jade', id: 'jade', url: 'aurora', colors: '#001d2c #00434c #12bb94 #cbf785' },
 ]
@@ -77,9 +78,12 @@ async function prepare(file: File): Promise<Photo> {
 
 export function useBackgrounds() {
   const options = ref([...presets])
-  const current = ref('silk')
-  const active = computed(() => options.value.find(item => item.id === current.value) ?? presets[0])
+  const current = ref(defaultWallpaper.id)
+  const active = computed(() => options.value.find(item => item.id === current.value) ?? defaultWallpaper)
   const message = ref('')
+  try {
+    current.value = localStorage.getItem(key) || defaultWallpaper.id
+  } catch { message.value = 'Changes will only last this session.' }
   const busy = ref(false)
   let closed = false
   let db: IDBDatabase | undefined
@@ -92,7 +96,6 @@ export function useBackgrounds() {
     db = library
     const photos: Photo[] = await transact(library, store => store.getAll())
     photos.forEach(register)
-    current.value = localStorage.getItem(key) || 'silk'
   }).catch(() => { message.value = 'Browser storage unavailable. Changes may only last this session.' })
 
   function choose(id: string) {
@@ -128,7 +131,7 @@ export function useBackgrounds() {
     if (!item.custom) return
     try {
       if (db) await transact(db, store => store.delete(item.id))
-      if (item.id === current.value) choose('silk')
+      if (item.id === current.value) choose(defaultWallpaper.id)
       options.value = options.value.filter(entry => entry.id !== item.id)
       URL.revokeObjectURL(item.url)
     } catch { message.value = 'Unable to remove this image.' }
